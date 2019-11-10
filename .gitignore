@@ -1,0 +1,6 @@
+src/main/resources/application.properties
+bin/
+.classpath
+.project
+.settings
+.gradle

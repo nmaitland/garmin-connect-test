@@ -6,9 +6,22 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.logging.Logger;
 
-public class DetailedHeartRate {
-	
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.Transient;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+@Entity
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class DailyHeartRate {
+
+	public static ObjectMapper mapper = new ObjectMapper();
+	private static Logger LOGGER = Logger.getLogger(DailyHeartRate.class.getName());
+
 	//	{
 	//		"userProfilePK": 46720859,
 	//		"calendarDate": "2019-05-25",
@@ -43,20 +56,24 @@ public class DetailedHeartRate {
 	//	}
 	
 	private Integer userProfilePK;
-	private String calendarDate;
-	private String startTimestampGMT;
-	private String endTimestampGMT;
-	private String startTimestampLocal;
-	private String endTimestampLocal;
+	private Date startTimestampGMT;
+	private Date endTimestampGMT;
 	private Integer maxHeartRate;
 	private Integer minHeartRate;
 	private Integer restingHeartRate;
 	private Integer lastSevenDaysAvgRestingHeartRate;
 	private List<List<Long>> heartRateValues;
 	private List<HeartRateDescriptor> heartRateValueDescriptors;
+
+//	ignore these - can be derived
+//	private Date calendarDate;
+//	private Date startTimestampLocal;
+//	private Date endTimestampLocal;
+	
 	/**
 	 * @return the userProfilePK
 	 */
+	@Id
 	public Integer getUserProfilePK() {
 		return userProfilePK;
 	}
@@ -66,66 +83,73 @@ public class DetailedHeartRate {
 	public void setUserProfilePK(Integer userProfilePK) {
 		this.userProfilePK = userProfilePK;
 	}
-	/**
-	 * @return the calendarDate
-	 */
-	public String getCalendarDate() {
-		return calendarDate;
-	}
-	/**
-	 * @param calendarDate the calendarDate to set
-	 */
-	public void setCalendarDate(String calendarDate) {
-		this.calendarDate = calendarDate;
-	}
+//	/**
+//	 * @return the calendarDate
+//	 */
+//	@Transient // no need to store this
+//	public Date getCalendarDate() {
+//		return calendarDate;
+//	}
+//	/**
+//	 * @param calendarDate the calendarDate to set
+//	 */
+//	public void setCalendarDate(String calendarDate) {
+//		Instant instant = Instant.parse(calendarDate);
+//		this.calendarDate = Date.from(instant); 
+//	}
 	/**
 	 * @return the startTimestampGMT
 	 */
-	public String getStartTimestampGMT() {
+	@Id
+	public Date getStartTimestampGMT() {
 		return startTimestampGMT;
 	}
 	/**
 	 * @param startTimestampGMT the startTimestampGMT to set
 	 */
 	public void setStartTimestampGMT(String startTimestampGMT) {
-		this.startTimestampGMT = startTimestampGMT;
+		2019-05-24T22:00:00.0
+		Instant instant = Instant.parse(startTimestampGMT);
+		this.startTimestampGMT = Date.from(instant); 
 	}
 	/**
 	 * @return the endTimestampGMT
 	 */
-	public String getEndTimestampGMT() {
+	public Date getEndTimestampGMT() {
 		return endTimestampGMT;
 	}
 	/**
 	 * @param endTimestampGMT the endTimestampGMT to set
 	 */
 	public void setEndTimestampGMT(String endTimestampGMT) {
-		this.endTimestampGMT = endTimestampGMT;
+		Instant instant = Instant.parse(endTimestampGMT);
+		this.endTimestampGMT = Date.from(instant);
 	}
-	/**
-	 * @return the startTimestampLocal
-	 */
-	public String getStartTimestampLocal() {
-		return startTimestampLocal;
-	}
-	/**
-	 * @param startTimestampLocal the startTimestampLocal to set
-	 */
-	public void setStartTimestampLocal(String startTimestampLocal) {
-		this.startTimestampLocal = startTimestampLocal;
-	}
-	/**
-	 * @return the endTimestampLocal
-	 */
-	public String getEndTimestampLocal() {
-		return endTimestampLocal;
-	}
-	/**
-	 * @param endTimestampLocal the endTimestampLocal to set
-	 */
-	public void setEndTimestampLocal(String endTimestampLocal) {
-		this.endTimestampLocal = endTimestampLocal;
-	}
+
+//	/**
+//	 * @return the startTimestampLocal
+//	 */
+//	public String getStartTimestampLocal() {
+//		return startTimestampLocal;
+//	}
+//	/**
+//	 * @param startTimestampLocal the startTimestampLocal to set
+//	 */
+//	public void setStartTimestampLocal(String startTimestampLocal) {
+//		this.startTimestampLocal = startTimestampLocal;
+//	}
+//	/**
+//	 * @return the endTimestampLocal
+//	 */
+//	public String getEndTimestampLocal() {
+//		return endTimestampLocal;
+//	}
+//	/**
+//	 * @param endTimestampLocal the endTimestampLocal to set
+//	 */
+//	public void setEndTimestampLocal(String endTimestampLocal) {
+//		this.endTimestampLocal = endTimestampLocal;
+//	}
 	/**
 	 * @return the maxHeartRate
 	 */
@@ -177,6 +201,7 @@ public class DetailedHeartRate {
 	/**
 	 * @return the heartRateValues
 	 */
+	@Transient
 	public List<List<Long>> getHeartRateValues() {
 		return heartRateValues;
 	}
@@ -189,6 +214,7 @@ public class DetailedHeartRate {
 	/**
 	 * @return the heartRateValueDescriptors
 	 */
+	@Transient
 	public List<HeartRateDescriptor> getHeartRateValueDescriptors() {
 		return heartRateValueDescriptors;
 	}
@@ -219,7 +245,7 @@ public class DetailedHeartRate {
 		Integer hrIndex = getIndexFromDescriptor("heartrate");
 		if (null != heartRateValues && null != dateIndex && null != hrIndex) {
 			heartRateValues.forEach( pair -> {
-				System.out.println(pair.toString());
+				LOGGER.info(pair.toString());
 				if (null != pair.get(hrIndex) && null != pair.get(dateIndex)) {
 					Date date = Date.from( Instant.ofEpochSecond(pair.get(dateIndex)/1000));
 					heartrateSamples.put(date, pair.get(hrIndex).intValue());

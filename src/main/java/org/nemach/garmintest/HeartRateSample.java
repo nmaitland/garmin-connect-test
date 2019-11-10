@@ -2,7 +2,10 @@ package org.nemach.garmintest;
 
 import java.util.Date;
 
-public class HeartrateSample {
+import javax.persistence.Entity;
+
+@Entity
+public class HeartRateSample {
 	private Integer hr;
 	private Date time;
 	

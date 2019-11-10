@@ -5,7 +5,9 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Logger;
 
+import org.apache.commons.io.IOUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpStatus;
@@ -45,8 +47,10 @@ public final class GarminConnectClient {
 	private final HttpContext httpContext;
 
 	private boolean authenticated = false;;
+	private final static Logger LOGGER = Logger.getLogger(GarminConnectClient.class.getName());
 
 	public GarminConnectClient(String username, String password) {
+		
 		this.username = username;
 		this.password = password;
 
@@ -138,7 +142,6 @@ public final class GarminConnectClient {
 		try {
 
 			URIBuilder builder;
-			String content;
 			URI uri;
 
 			builder = new URIBuilder(LOGIN_URL);
@@ -148,8 +151,7 @@ public final class GarminConnectClient {
 			HttpGet request = new HttpGet(uri);
 			response = this.executeRequest(request);
 
-//			content = IOUtils.toString(response.getEntity().getContent(), "UTF-8");
-//			System.out.println(content);
+			LOGGER.info(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
 
 			if (response.getStatusLine().getStatusCode() != HttpStatus.SC_OK) {
 				throw new GarminConnectException("SSO prestart error: " + response.getStatusLine());
@@ -168,8 +170,7 @@ public final class GarminConnectClient {
 			post.setEntity(new UrlEncodedFormEntity(postData, "UTF-8"));
 			response = this.executeRequest(post);
 
-//        content = IOUtils.toString(response.getEntity().getContent(), "UTF-8");
-//        System.out.println(content);
+			LOGGER.info(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
 
 			if (response.getStatusLine().getStatusCode() != HttpStatus.SC_OK
 					|| response.getStatusLine().getReasonPhrase().contains("temporarily unavailable")) {
@@ -189,8 +190,7 @@ public final class GarminConnectClient {
 			request = new HttpGet(AFTER_LOGIN_URL);
 			response = this.executeRequest(request);
 
-//        content = IOUtils.toString(response.getEntity().getContent(), "UTF-8");
-//        System.out.println(content);
+			LOGGER.info(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
 
 			if (response.getStatusLine().getStatusCode() != HttpStatus.SC_MOVED_TEMPORARILY) {
 				throw new GarminConnectException("GC redeem-start error : " + response.getStatusLine());
@@ -201,7 +201,6 @@ public final class GarminConnectClient {
 			int max_redirect_count = 7;
 			int current_redirect_count = 1;
 			while (true) {
-//            self._rate_limit()
 				Header[] location = response.getHeaders("location");
 				if (location.length < 1) {
 					throw new GarminConnectException("Could not extract location from header!");
@@ -219,8 +218,7 @@ public final class GarminConnectClient {
 				response.close();
 				response = this.executeRequest(request);
 
-//            content = IOUtils.toString(response.getEntity().getContent(), "UTF-8");
-//            System.out.println(content);
+				LOGGER.info(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
 
 				if (current_redirect_count >= max_redirect_count
 						&& response.getStatusLine().getStatusCode() != HttpStatus.SC_OK) {
@@ -240,8 +238,7 @@ public final class GarminConnectClient {
 			request = new HttpGet("https://connect.garmin.com/modern/proxy/activitylist-service/activities/search/activities");
 			response = this.executeRequest(request);
 
-//			content = IOUtils.toString(response.getEntity().getContent(), "UTF-8");
-//			System.out.println(content);
+			LOGGER.info(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
 
 			if (response.getStatusLine().getStatusCode() != HttpStatus.SC_OK) {
 				throw new GarminConnectException("error: " + response.getStatusLine());
