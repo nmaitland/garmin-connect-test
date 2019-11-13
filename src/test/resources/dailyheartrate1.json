@@ -1,0 +1,32 @@
+{
+    "userProfilePK": 46720859,
+    "calendarDate": "2019-05-25",
+    "startTimestampGMT": "2019-05-24T22:00:00.0",
+    "endTimestampGMT": "2019-05-25T22:00:00.0",
+    "startTimestampLocal": "2019-05-25T00:00:00.0",
+    "endTimestampLocal": "2019-05-26T00:00:00.0",
+    "maxHeartRate": 131,
+    "minHeartRate": 44,
+    "restingHeartRate": 51,
+    "lastSevenDaysAvgRestingHeartRate": 51,
+    "heartRateValues": [
+        [
+            1558735200000,
+            55
+        ],
+        [
+            1558735320000,
+            56
+        ]
+    ],
+    "heartRateValueDescriptors": [
+        {
+            "key": "timestamp",
+            "index": 0
+        },
+        {
+            "key": "heartrate",
+            "index": 1
+        }
+    ]
+}

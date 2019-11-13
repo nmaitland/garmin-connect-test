@@ -18,10 +18,22 @@ dependencies {
 	// implementation 'org.springframework.boot:spring-boot-starter-web'
 	// implementation 'org.springframework.data:spring-data-keyvalue'
 	// testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	compile group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.10.0.pr3'
 	compile group: 'org.apache.httpcomponents', name: 'httpclient', version: '4.5.10'
 	compile group: 'commons-io', name: 'commons-io', version: '2.6'
 	compile group: 'org.hibernate', name: 'hibernate-core', version: '5.4.8.Final'
-
-
+	compile group: 'org.hibernate', name: 'hibernate-entitymanager', version: '5.4.8.Final'
+	compile 'org.hibernate:hibernate-agroal:5.3.14.Final'
+	compile group: 'postgresql', name: 'postgresql', version: '9.1-901-1.jdbc4'
+	
+	compile group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.10.0'
+	compile group: 'com.fasterxml.jackson.datatype', name: 'jackson-datatype-jsr310', version: '2.10.0'
+	
+	testCompile group: 'org.testng', name: 'testng', version: '7.0.0'
 }
+
+test { //this is the gradle task to be executed
+  useTestNG() { //Tells Gradle to use TestNG
+       useDefaultListeners = true 
+       }
+}
+

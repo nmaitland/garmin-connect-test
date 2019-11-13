@@ -1,14 +1,26 @@
 package org.nemach.garmintest;
 
-import java.util.Date;
+import java.time.Instant;
 
 import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.Transient;
 
 @Entity
 public class HeartRateSample {
+	private Integer userProfilePK;
 	private Integer hr;
-	private Date time;
-	
+	private Instant time;
+
+	@Transient
+	@Id
+	public Integer getUserProfilePK() {
+		return userProfilePK;
+	}
+	public void setUserProfilePK(Integer userProfilePK) {
+		this.userProfilePK = userProfilePK;
+	}
+
 	/**
 	 * @return the hr
 	 */
@@ -24,13 +36,14 @@ public class HeartRateSample {
 	/**
 	 * @return the time
 	 */
-	public Date getTime() {
+	@Id
+	public Instant getTime() {
 		return time;
 	}
 	/**
 	 * @param time the time to set
 	 */
-	public void setTime(Date time) {
+	public void setTime(Instant time) {
 		this.time = time;
 	}
 	
