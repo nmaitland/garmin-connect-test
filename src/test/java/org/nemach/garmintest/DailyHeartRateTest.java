@@ -30,6 +30,13 @@ class DailyHeartRateTest {
 	
 	public void testJsonDecode() throws JsonMappingException, JsonProcessingException {
 		DailyHeartRate heartRate = DailyHeartRate.mapper.readValue(heartRateExample, DailyHeartRate.class);
+
+		Assert.assertEquals(LocalDateTime.parse("2019-05-24T22:00:00.000").toInstant(ZoneOffset.UTC), heartRate.getStartTimestampGMT());
+		Assert.assertEquals(LocalDateTime.parse("2019-05-25T22:00:00.000").toInstant(ZoneOffset.UTC), heartRate.getEndTimestampGMT());
+		Assert.assertEquals(44, heartRate.getMinHeartRate().intValue());
+		Assert.assertEquals(131, heartRate.getMaxHeartRate().intValue());
+		
+		
 		heartRate.getHeartrateSamples().forEach( (k, v) -> 
 			Reporter.log(k.toString() + "=" + v.toString()));
 		
