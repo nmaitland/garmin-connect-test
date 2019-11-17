@@ -3,8 +3,10 @@ package org.nemach.garmintest;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -15,11 +17,16 @@ import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Transient;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Entity
 @JsonIgnoreProperties(ignoreUnknown = true)
+@DynamoDBTable(tableName="DailyHeartRate")
 public class DailyHeartRate implements Serializable {
 
 	/**
@@ -49,12 +56,13 @@ public class DailyHeartRate implements Serializable {
 	 * @return the userProfilePK
 	 */
 	@Id
+	@DynamoDBHashKey(attributeName="UserProfilePK")
 	public Integer getUserProfilePK() {
 		return userProfilePK;
 	}
 
 	/**
-	 * @param userProfilePK the userProfilePK to set
+	 * @param userProfilePK the userProfilePK to setDailyHeartRate
 	 */
 	public void setUserProfilePK(Integer userProfilePK) {
 		this.userProfilePK = userProfilePK;
@@ -64,8 +72,14 @@ public class DailyHeartRate implements Serializable {
 	 * @return the startTimestampGMT
 	 */
 	@Id
+	@DynamoDBIgnore
 	public Instant getStartTimestampGMT() {
 		return startTimestampGMT;
+	}
+
+	@DynamoDBHashKey(attributeName="StartTimeStamp")
+	public String getStartTimestampGMTString() {
+		return startTimestampGMT.toString();
 	}
 
 	/**
@@ -78,15 +92,26 @@ public class DailyHeartRate implements Serializable {
 	/**
 	 * @return the endTimestampGMT
 	 */
+	@DynamoDBIgnore
 	public Instant getEndTimestampGMT() {
 		return endTimestampGMT;
+	}
+
+	@DynamoDBAttribute(attributeName="EndTimeStamp")
+	public String getEndTimestampGMTString() {
+		return endTimestampGMT.toString();
 	}
 
 	/**
 	 * @param endTimestampGMT the endTimestampGMT to set
 	 */
 	public void setEndTimestampGMT(String endTimestampGMT) {
-		this.endTimestampGMT = LocalDateTime.parse(endTimestampGMT, dateFormatter).toInstant(ZoneOffset.UTC);
+		try {
+			this.endTimestampGMT = LocalDateTime.parse(endTimestampGMT, dateFormatter).toInstant(ZoneOffset.UTC);
+		}  catch (DateTimeParseException e) {
+			endTimestampGMT = "2019-05-25T22:00:00Z";
+			this.endTimestampGMT = OffsetDateTime.parse(endTimestampGMT).toInstant();
+		}
 	}
 
 	/**
@@ -150,6 +175,7 @@ public class DailyHeartRate implements Serializable {
 	 * @return the heartRateValues
 	 */
 	@Transient
+	@DynamoDBIgnore
 	public List<List<Long>> getHeartRateValues() {
 		return heartRateValues;
 	}
@@ -165,6 +191,7 @@ public class DailyHeartRate implements Serializable {
 	 * @return the heartRateValueDescriptors
 	 */
 	@Transient
+	@DynamoDBIgnore
 	public List<HeartRateDescriptor> getHeartRateValueDescriptors() {
 		return heartRateValueDescriptors;
 	}
@@ -177,6 +204,7 @@ public class DailyHeartRate implements Serializable {
 	}
 
 	@Transient
+	@DynamoDBIgnore
 	private Integer getIndexFromDescriptor(String key) {
 		Integer index = null;
 		if (null != heartRateValueDescriptors) {
@@ -192,6 +220,7 @@ public class DailyHeartRate implements Serializable {
 	}
 
 	@Transient
+	@DynamoDBIgnore
 	public Map<Instant, Integer> getHeartrateSamples() {
 		TreeMap<Instant, Integer> heartrateSamples = new TreeMap<>();
 		Integer dateIndex = getIndexFromDescriptor("timestamp");

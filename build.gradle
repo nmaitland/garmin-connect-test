@@ -25,8 +25,13 @@ dependencies {
 	compile 'org.hibernate:hibernate-agroal:5.3.14.Final'
 	compile group: 'postgresql', name: 'postgresql', version: '9.1-901-1.jdbc4'
 	
-	compile group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.10.0'
-	compile group: 'com.fasterxml.jackson.datatype', name: 'jackson-datatype-jsr310', version: '2.10.0'
+	compile group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.10.1'
+	compile group: 'com.fasterxml.jackson.datatype', name: 'jackson-datatype-jsr310', version: '2.10.1'
+
+	implementation platform('software.amazon.awssdk:bom:2.5.29')
+    compile group: 'com.amazonaws', name: 'aws-java-sdk-dynamodb', version: '1.11.674'
+    compile group: 'com.amazonaws', name: 'aws-java-sdk', version: '1.11.674'
+    
 	
 	testCompile group: 'org.testng', name: 'testng', version: '7.0.0'
 }

@@ -1,5 +1,7 @@
 src/main/resources/application.properties
 bin/
+build/
+test-output/
 .classpath
 .project
 .settings
