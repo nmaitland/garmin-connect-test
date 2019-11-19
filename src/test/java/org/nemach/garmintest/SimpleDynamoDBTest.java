@@ -12,7 +12,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 
 @Test
-public class CloudDynamoDBTest {
+public class SimpleDynamoDBTest {
 
 	public void ConnectTest() {
 		

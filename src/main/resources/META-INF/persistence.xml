@@ -6,8 +6,9 @@
         <!-- Persistence provider -->
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
         <!-- Entity classes -->
-        <class>org.nemach.garmintest.DailyHeartRate</class>
-        <class>org.nemach.garmintest.HeartRateSample</class>
+        <class>org.nemach.garmintest.DailyHeartRateJpa</class>
+        <class>org.nemach.garmintest.HeartRateSampleJpa</class>
+
         <properties>
             <property name="javax.persistence.jdbc.driver" value="org.postgresql.Driver" />
             <property name="javax.persistence.jdbc.url" value="jdbc:postgresql://localhost/garmintest" />

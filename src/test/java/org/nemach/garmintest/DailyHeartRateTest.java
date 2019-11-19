@@ -15,9 +15,6 @@ import org.testng.Assert;
 import org.testng.Reporter;
 import org.testng.annotations.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-
 @Test
 class DailyHeartRateTest {
 	
@@ -28,8 +25,8 @@ class DailyHeartRateTest {
 		heartRateExample = new String(Files.readAllBytes(Paths.get(path)));
 	}
 	
-	public void testJsonDecode() throws JsonMappingException, JsonProcessingException {
-		DailyHeartRate heartRate = DailyHeartRate.mapper.readValue(heartRateExample, DailyHeartRate.class);
+	public void testJsonDecode() throws IOException {
+		DailyHeartRate heartRate = DailyHeartRateJsonFactory.decodeDailyHeartRate(heartRateExample);
 
 		Assert.assertEquals(LocalDateTime.parse("2019-05-24T22:00:00.000").toInstant(ZoneOffset.UTC), heartRate.getStartTimestampGMT());
 		Assert.assertEquals(LocalDateTime.parse("2019-05-25T22:00:00.000").toInstant(ZoneOffset.UTC), heartRate.getEndTimestampGMT());
@@ -37,18 +34,18 @@ class DailyHeartRateTest {
 		Assert.assertEquals(131, heartRate.getMaxHeartRate().intValue());
 		
 		
-		heartRate.getHeartrateSamples().forEach( (k, v) -> 
-			Reporter.log(k.toString() + "=" + v.toString()));
+		heartRate.getHeartrateSamples().forEach( s -> 
+			Reporter.log(s.getTime().toString() + "=" + s.getHr().toString()));
 		
 		Map<Instant, Integer> expected = new TreeMap<> ();
 		expected.put(LocalDateTime.parse("2019-05-24T22:00:00.000").toInstant(ZoneOffset.UTC), 55);
 		expected.put(LocalDateTime.parse("2019-05-24T22:02:00.000").toInstant(ZoneOffset.UTC), 56);
 		Iterator<Entry<Instant, Integer>> exp = expected.entrySet().iterator();
 		
-		heartRate.getHeartrateSamples().forEach( (k, v) -> {
+		heartRate.getHeartrateSamples().forEach( s -> {
 					Entry<Instant, Integer> next = exp.next();
-				Assert.assertEquals(k, next.getKey());
-				Assert.assertEquals(v, next.getValue());
+				Assert.assertEquals(s.getTime(), next.getKey());
+				Assert.assertEquals(s.getHr(), next.getValue());
 			}
 		);
 
