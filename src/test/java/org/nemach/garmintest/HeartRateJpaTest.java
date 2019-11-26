@@ -45,7 +45,7 @@ class HeartRateJpaTest {
 
 		Session session = em.unwrap(Session.class);
 		session.beginTransaction();
-		session.saveOrUpdate(heartRate);
+		session.persist(heartRate);
 		session.flush();
 		session.getTransaction().commit();
 		

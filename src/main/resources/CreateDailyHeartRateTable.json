@@ -1,0 +1,27 @@
+{
+    "TableName" : "DailyHeartRate",
+    "KeySchema": [       
+        { 
+            "AttributeName": "userId", 
+            "KeyType": "HASH"
+        },
+        { 
+            "AttributeName": "startTimestampGMT", 
+            "KeyType": "RANGE"
+        }
+    ],
+    "AttributeDefinitions" : [
+        { 
+            "AttributeName": "userId", 
+            "AttributeType": "N"
+        },
+        { 
+            "AttributeName": "startTimestampGMT", 
+            "AttributeType": "S"
+        }
+    ],
+    "ProvisionedThroughput": {
+        "ReadCapacityUnits": 1, 
+        "WriteCapacityUnits": 1
+    }
+}

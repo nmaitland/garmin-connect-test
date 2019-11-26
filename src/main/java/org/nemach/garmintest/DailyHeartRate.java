@@ -21,6 +21,24 @@ public class DailyHeartRate {
 	private String calendarDate;
 	private List<HeartRateSample> heartRateSamples;
 
+	public DailyHeartRate(DailyHeartRate hr) {
+		super();
+		this.userId = hr.getUserId();
+		this.startTimestampGMT = hr.getStartTimestampGMT();
+		this.endTimestampGMT = hr.getEndTimestampGMT();
+		this.startTimestampLocal = hr.getStartTimestampLocal();
+		this.endTimestampLocal = hr.getEndTimestampLocal();
+		this.maxHeartRate = hr.getMaxHeartRate();
+		this.minHeartRate = hr.getMinHeartRate();
+		this.restingHeartRate = hr.getRestingHeartRate();
+		this.lastSevenDaysAvgRestingHeartRate = hr.getLastSevenDaysAvgRestingHeartRate();
+		this.calendarDate = hr.getCalendarDate();
+		this.heartRateSamples = hr.getHeartrateSamples();
+	}
+
+	public DailyHeartRate() {
+	}
+
 	public Integer getUserId() {
 		return userId;
 	}
@@ -109,6 +127,7 @@ public class DailyHeartRate {
 	public void setHeartrateSamples(List<HeartRateSample> heartrateSamples) {
 		this.heartRateSamples = heartrateSamples;
 	}
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(calendarDate, endTimestampGMT, endTimestampLocal, lastSevenDaysAvgRestingHeartRate,
@@ -132,7 +151,6 @@ public class DailyHeartRate {
 				&& Objects.equals(restingHeartRate, other.restingHeartRate)
 				&& Objects.equals(startTimestampGMT, other.startTimestampGMT)
 				&& Objects.equals(startTimestampLocal, other.startTimestampLocal)
-				&& Objects.equals(userId, other.userId)
-				&& Objects.equals(heartRateSamples, other.heartRateSamples);
+				&& Objects.equals(userId, other.userId) && Objects.equals(heartRateSamples, other.heartRateSamples);
 	}
 }

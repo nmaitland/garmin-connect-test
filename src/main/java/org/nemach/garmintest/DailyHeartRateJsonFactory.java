@@ -10,8 +10,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.logging.Logger;
 
+import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.InjectableValues;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
@@ -26,10 +28,9 @@ public class DailyHeartRateJsonFactory {
 	private static Logger LOGGER = Logger.getLogger(DailyHeartRateJsonFactory.class.getName());
 	private static DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.S");
 
-	private DailyHeartRate dhr;
-	
 	@JsonCreator
 	private DailyHeartRateJsonFactory(
+			@JacksonInject("existingDHR") DailyHeartRate dhr,
 			@JsonProperty("userProfilePK") Integer userProfilePK,
 			@JsonProperty("startTimestampGMT") String startTimestampGMT,
 			@JsonProperty("endTimestampGMT") String endTimestampGMT,
@@ -42,7 +43,6 @@ public class DailyHeartRateJsonFactory {
 			@JsonProperty("calendarDate") String calendarDate,
 			@JsonProperty("heartRateValues") List<List<Long>> heartRateValues,
 			@JsonProperty("heartRateValueDescriptors") List<HeartRateDescriptor> heartRateValueDescriptors) {
-		dhr = new DailyHeartRate();
 		dhr.setUserId(userProfilePK);
 		dhr.setStartTimestampGMT(LocalDateTime.parse(startTimestampGMT, dateFormatter).toInstant(ZoneOffset.UTC));
 		dhr.setEndTimestampGMT(LocalDateTime.parse(endTimestampGMT, dateFormatter).toInstant(ZoneOffset.UTC));
@@ -109,8 +109,21 @@ public class DailyHeartRateJsonFactory {
 	 * 
 	 */
 	public static DailyHeartRate decodeDailyHeartRate(String json) throws IOException {
-		ObjectMapper om = new Java8ObjectMapper();
-		DailyHeartRateJsonFactory mixin = om.readValue(json, DailyHeartRateJsonFactory.class);
-		return mixin.dhr;
+		DailyHeartRate hr = new DailyHeartRate();
+		decodeDailyHeartRate(json, hr);
+		return hr;
 	}
+	
+	/**
+	 * 
+	 */
+	public static DailyHeartRate decodeDailyHeartRate(String json, DailyHeartRate hr) throws IOException {
+		ObjectMapper om = new Java8ObjectMapper();
+		InjectableValues.Std injectableValues = new InjectableValues.Std();
+		injectableValues.addValue("existingDHR", hr);
+		om.setInjectableValues(injectableValues);
+		om.readValue(json, DailyHeartRateJsonFactory.class);
+		return hr;
+	}
+
 }
