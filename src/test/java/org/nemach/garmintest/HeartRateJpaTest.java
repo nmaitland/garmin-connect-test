@@ -23,7 +23,7 @@ import org.hibernate.Session;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-@Test
+@Test(enabled=false)
 class HeartRateJpaTest {
 
 	private String heartRateExample;

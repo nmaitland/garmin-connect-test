@@ -1,9 +1,6 @@
 plugins {
-	// id 'org.springframework.boot' version '2.1.8.RELEASE'
-	// id 'io.spring.dependency-management' version '1.0.8.RELEASE'
 	id 'java'
 	id 'eclipse'
-    // id 'com.adarshr.test-logger' version '1.7.0'
 }
 
 group = 'org.nemach'
@@ -15,9 +12,6 @@ repositories {
 }
 
 dependencies {
-	// implementation 'org.springframework.boot:spring-boot-starter-web'
-	// implementation 'org.springframework.data:spring-data-keyvalue'
-	// testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	compile group: 'org.apache.httpcomponents', name: 'httpclient', version: '4.5.10'
 	compile group: 'commons-io', name: 'commons-io', version: '2.6'
 	compile group: 'org.hibernate', name: 'hibernate-core', version: '5.4.8.Final'
@@ -34,11 +28,16 @@ dependencies {
     
 	
 	testCompile group: 'org.testng', name: 'testng', version: '7.0.0'
+	testCompile group: 'org.testcontainers', name: 'localstack', version: '1.12.3'
+
+	
 }
 
 test { //this is the gradle task to be executed
-  useTestNG() { //Tells Gradle to use TestNG
-       useDefaultListeners = true 
-       }
+    useTestNG() { //Tells Gradle to use TestNG
+        useDefaultListeners = true 
+	}
+	maxParallelForks = 1
+	       
 }
 

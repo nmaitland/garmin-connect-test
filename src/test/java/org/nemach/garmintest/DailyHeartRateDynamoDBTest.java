@@ -5,10 +5,12 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
 
+import org.nemach.garmintest.LocalStackContainerLatest.ServiceLatest;
 import org.testng.Assert;
+import org.testng.annotations.AfterClass;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
-import com.amazonaws.client.builder.AwsClientBuilder.EndpointConfiguration;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
@@ -20,20 +22,37 @@ import com.amazonaws.services.dynamodbv2.model.Condition;
 @Test
 public class DailyHeartRateDynamoDBTest {
 
-	private DailyHeartRateDynamoDB testHeartRate = new DailyHeartRateDynamoDB();
+	public static LocalStackContainerLatest localstack = new LocalStackContainerLatest().withServices(ServiceLatest.DYNAMODB);
 
-	public DailyHeartRateDynamoDBTest() throws IOException {
-		String path = getClass().getClassLoader().getResource("dailyheartrate3.json").getPath();
-		String heartRateExample = new String(Files.readAllBytes(Paths.get(path)));
-		DailyHeartRateJsonFactory.decodeDailyHeartRate(heartRateExample, testHeartRate);
+	@BeforeClass
+	public void start() throws Throwable {
+	  localstack.before();
 	}
 
-	public void testDynamoDBLoad() throws IOException {
+	@AfterClass
+	public void stop() {
+	  localstack.after();
+	}
+	
+	public DailyHeartRateDynamoDB getTestDHR() throws IOException {
+		String path = getClass().getClassLoader().getResource("dailyheartrate3.json").getPath();
+		String heartRateExample = new String(Files.readAllBytes(Paths.get(path)));
+		DailyHeartRateDynamoDB testHeartRate = new DailyHeartRateDynamoDB();
+		DailyHeartRateJsonFactory.decodeDailyHeartRate(heartRateExample, testHeartRate);
+		return testHeartRate;
+	}
 
+	@Test
+	public void testDynamoDBLoadLocalStack() throws Exception {
 		AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
-				.withEndpointConfiguration(new EndpointConfiguration("http://localhost:4569", "eu-east-2")).build();
+			.withEndpointConfiguration(localstack.getEndpointConfiguration(ServiceLatest.DYNAMODB))
+			.withCredentials(localstack.getDefaultCredentialsProvider()).build();
 
+		DynamoDBTablesCreator c = new DynamoDBTablesCreator(client);
+		c.createDailyHeartRate();
+		
 		DynamoDBMapper mapper = new DynamoDBMapper(client);
+		DailyHeartRateDynamoDB testHeartRate = getTestDHR();
 		mapper.save(testHeartRate);
 
 		DailyHeartRateDynamoDB partitionKey = new DailyHeartRateDynamoDB();
