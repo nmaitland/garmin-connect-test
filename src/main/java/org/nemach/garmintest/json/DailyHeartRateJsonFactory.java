@@ -1,4 +1,4 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.json;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -9,6 +9,10 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.logging.Logger;
+
+import org.nemach.garmintest.pojo.DailyHeartRate;
+import org.nemach.garmintest.pojo.HeartRateDescriptor;
+import org.nemach.garmintest.pojo.HeartRateSample;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;

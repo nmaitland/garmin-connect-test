@@ -1,4 +1,4 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.jpa;
 
 import java.io.Serializable;
 import java.time.Instant;
@@ -13,6 +13,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
+
+import org.nemach.garmintest.pojo.HeartRateSample;
 
 @Entity(name="HeartRateSampleJpa")
 @Table(name = "heart_rate_sample", uniqueConstraints={@UniqueConstraint(columnNames={"dailyheartrate_id", "time"})})

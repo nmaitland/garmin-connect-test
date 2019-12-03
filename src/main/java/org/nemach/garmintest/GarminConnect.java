@@ -21,28 +21,30 @@ import javax.persistence.EntityManagerFactory;
 import javax.persistence.Persistence;
 
 import org.hibernate.Session;
+import org.nemach.garmintest.jpa.DailyHeartRateJpa;
+import org.nemach.garmintest.json.DailyHeartRateJsonFactory;
 
 /**
  * @author Neil Maitland
  *
  */
-public class GarminConnectTest {
+public class GarminConnect {
 
 	@SuppressWarnings("unused")
-	private static Logger LOGGER = Logger.getLogger(GarminConnectTest.class.getName());
+	private static Logger LOGGER = Logger.getLogger(GarminConnect.class.getName());
 
 	/**
 	 * @param args
 	 */
 	public static void main(String[] args) {
 		try {
-			new GarminConnectTest();
+			new GarminConnect();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 	}
 
-	public GarminConnectTest() throws Exception {
+	public GarminConnect() throws Exception {
 		initialiseLogger();
 		Properties props = loadProperties();
 		EntityManagerFactory emf = initialisePersistence(props.getProperty("jdbc.user"),

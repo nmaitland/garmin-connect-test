@@ -1,4 +1,4 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.pojo;
 
 import java.time.Instant;
 import java.util.Objects;

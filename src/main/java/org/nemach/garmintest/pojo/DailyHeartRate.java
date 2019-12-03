@@ -1,4 +1,4 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.pojo;
 
 import java.time.Instant;
 import java.util.List;
@@ -119,8 +119,7 @@ public class DailyHeartRate {
 		this.calendarDate = calendarDate;
 	}
 
-	@SuppressWarnings("unused")
-	protected List<HeartRateSample> getHeartrateSamples() {
+	public List<HeartRateSample> getHeartrateSamples() {
 		return heartRateSamples;
 	}
 

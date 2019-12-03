@@ -1,4 +1,4 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.jpa;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -20,6 +20,8 @@ import javax.persistence.Persistence;
 import javax.persistence.Query;
 
 import org.hibernate.Session;
+import org.nemach.garmintest.jpa.DailyHeartRateJpa;
+import org.nemach.garmintest.json.DailyHeartRateJsonFactory;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 

@@ -1,10 +1,12 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.dynamodb;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
 
+import org.nemach.garmintest.dynamodb.DailyHeartRateDynamoDB;
+import org.nemach.garmintest.json.DailyHeartRateJsonFactory;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 

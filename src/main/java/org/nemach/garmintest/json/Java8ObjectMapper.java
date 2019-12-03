@@ -1,4 +1,4 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.json;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 

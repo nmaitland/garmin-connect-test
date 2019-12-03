@@ -1,6 +1,9 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.dynamodb;
 
 import java.util.List;
+
+import org.nemach.garmintest.json.Java8ObjectMapper;
+import org.nemach.garmintest.pojo.HeartRateSample;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.fasterxml.jackson.core.JsonProcessingException;

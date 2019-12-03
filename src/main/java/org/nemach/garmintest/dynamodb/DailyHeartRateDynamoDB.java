@@ -1,7 +1,10 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.dynamodb;
 
 import java.time.Instant;
 import java.util.List;
+
+import org.nemach.garmintest.pojo.DailyHeartRate;
+import org.nemach.garmintest.pojo.HeartRateSample;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;

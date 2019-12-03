@@ -1,4 +1,4 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.dynamodb;
 
 import java.util.Arrays;
 import java.util.List;

@@ -1,4 +1,4 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.pojo;
 
 public class HeartRateDescriptor {
 

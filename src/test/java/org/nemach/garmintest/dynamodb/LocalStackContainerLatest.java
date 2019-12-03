@@ -1,4 +1,4 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.dynamodb;
 
 import static org.testcontainers.containers.BindMode.READ_WRITE;
 

@@ -1,4 +1,4 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.json;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,6 +11,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
 
+import org.nemach.garmintest.json.DailyHeartRateJsonFactory;
+import org.nemach.garmintest.pojo.DailyHeartRate;
 import org.testng.Assert;
 import org.testng.Reporter;
 import org.testng.annotations.Test;

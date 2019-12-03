@@ -1,6 +1,6 @@
-package org.nemach.garmintest;
+package org.nemach.garmintest.dynamodb;
 
-import org.nemach.garmintest.LocalStackContainerLatest.ServiceLatest;
+import org.nemach.garmintest.dynamodb.LocalStackContainerLatest.ServiceLatest;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
