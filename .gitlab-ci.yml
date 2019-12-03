@@ -30,6 +30,7 @@ test:
   script:
     - ./gradlew check
   artifacts:
+    when: always
     paths:
       - build/test-results/test/TEST-*.xml
     expire_in: 1 week
