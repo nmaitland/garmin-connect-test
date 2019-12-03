@@ -14,6 +14,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 @Test
 public class SimpleDynamoDBTest {
 
+	@Test(enabled=false)
 	public void ConnectTest() {
 		
 		AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
