@@ -3,6 +3,8 @@ package org.nemach.garmintest.jpa;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashMap;
@@ -20,7 +22,6 @@ import javax.persistence.Persistence;
 import javax.persistence.Query;
 
 import org.hibernate.Session;
-import org.nemach.garmintest.jpa.DailyHeartRateJpa;
 import org.nemach.garmintest.json.DailyHeartRateJsonFactory;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -30,9 +31,9 @@ class HeartRateJpaTest {
 
 	private String heartRateExample;
 
-	public HeartRateJpaTest() throws IOException {
-		String path = getClass().getClassLoader().getResource("dailyheartrate3.json").getPath();
-		heartRateExample = new String(Files.readAllBytes(Paths.get(path)));
+	public HeartRateJpaTest() throws IOException, URISyntaxException {
+		URL path = getClass().getClassLoader().getResource("dailyheartrate3.json");
+		heartRateExample = new String(Files.readAllBytes(Paths.get(path.toURI())));
 	}
 
 	public void testJpaLoad() throws IOException {

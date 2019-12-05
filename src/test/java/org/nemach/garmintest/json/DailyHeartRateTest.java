@@ -1,6 +1,8 @@
 package org.nemach.garmintest.json;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.Instant;
@@ -11,7 +13,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
 
-import org.nemach.garmintest.json.DailyHeartRateJsonFactory;
 import org.nemach.garmintest.pojo.DailyHeartRate;
 import org.testng.Assert;
 import org.testng.Reporter;
@@ -22,9 +23,9 @@ class DailyHeartRateTest {
 	
 	private String heartRateExample;
 	
-	public DailyHeartRateTest() throws IOException {
-		String path = getClass().getClassLoader().getResource("dailyheartrate1.json").getPath();
-		heartRateExample = new String(Files.readAllBytes(Paths.get(path)));
+	public DailyHeartRateTest() throws IOException, URISyntaxException {
+		URL path = getClass().getClassLoader().getResource("dailyheartrate1.json");
+		heartRateExample = new String(Files.readAllBytes(Paths.get(path.toURI())));
 	}
 	
 	public void testJsonDecode() throws IOException {

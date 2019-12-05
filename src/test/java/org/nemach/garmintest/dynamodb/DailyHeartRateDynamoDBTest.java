@@ -1,6 +1,8 @@
 package org.nemach.garmintest.dynamodb;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
@@ -36,9 +38,9 @@ public class DailyHeartRateDynamoDBTest {
 	  localstack.after();
 	}
 	
-	public DailyHeartRateDynamoDB getTestDHR() throws IOException {
-		String path = getClass().getClassLoader().getResource("dailyheartrate3.json").getPath();
-		String heartRateExample = new String(Files.readAllBytes(Paths.get(path)));
+	public DailyHeartRateDynamoDB getTestDHR() throws IOException, URISyntaxException {
+		URL path = getClass().getClassLoader().getResource("dailyheartrate3.json");
+		String heartRateExample = new String(Files.readAllBytes(Paths.get(path.toURI())));
 		DailyHeartRateDynamoDB testHeartRate = new DailyHeartRateDynamoDB();
 		DailyHeartRateJsonFactory.decodeDailyHeartRate(heartRateExample, testHeartRate);
 		return testHeartRate;
@@ -52,6 +54,7 @@ public class DailyHeartRateDynamoDBTest {
 
 		DynamoDBTablesCreator c = new DynamoDBTablesCreator(client);
 		c.createDailyHeartRate();
+		c.createCollectorJobStatus();
 		
 		DynamoDBMapper mapper = new DynamoDBMapper(client);
 		DailyHeartRateDynamoDB testHeartRate = getTestDHR();

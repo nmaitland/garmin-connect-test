@@ -47,40 +47,19 @@ public class GarminConnect {
 	public GarminConnect() throws Exception {
 		initialiseLogger();
 		Properties props = loadProperties();
-		EntityManagerFactory emf = initialisePersistence(props.getProperty("jdbc.user"),
-				props.getProperty("jdbc.password"));
-		EntityManager em = emf.createEntityManager();
 		GarminConnectClient gc = null;
 
-		// https://connect.garmin.com/modern/proxy/wellness-service/wellness/dailyHeartRate?date=2019-05-25
-		// first data at 2017-06-22
 		gc = new GarminConnectClient(props.getProperty("username"), props.getProperty("password"));
 		gc.initialiseSession();
+		
 		LocalDateTime startDate = LocalDateTime.of(2019, 10, 26, 00, 00);
 		String dateString = startDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 		String nextHeartrate = gc.callService(
 				"https://connect.garmin.com/modern/proxy/wellness-service/wellness/dailyHeartRate?date=" + dateString);
 
-//		String path = "//tmp//dailyheartrate3.json";
-//		Files.write(Paths.get(path), nextHeartrate.getBytes());
-
 		DailyHeartRateJpa heartRate = new DailyHeartRateJpa(
 				DailyHeartRateJsonFactory.decodeDailyHeartRate(nextHeartrate));
 
-		Session session = em.unwrap(Session.class);
-		session.beginTransaction();
-		session.saveOrUpdate(heartRate);
-		session.flush();
-		session.getTransaction().commit();
-		em.close();
-		emf.close();
-	}
-
-	private EntityManagerFactory initialisePersistence(String user, String password) {
-		Map<String, String> props = new HashMap<>();
-		props.put("javax.persistence.jdbc.user", user);
-		props.put("javax.persistence.jdbc.password", password);
-		return Persistence.createEntityManagerFactory("garmintest", props);
 	}
 
 	private Properties loadProperties() throws FileNotFoundException, IOException {
