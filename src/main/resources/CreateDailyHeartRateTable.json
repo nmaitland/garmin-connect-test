@@ -2,7 +2,7 @@
     "TableName" : "DailyHeartRate",
     "KeySchema": [       
         { 
-            "AttributeName": "userId", 
+            "AttributeName": "profileId", 
             "KeyType": "HASH"
         },
         { 
@@ -12,7 +12,7 @@
     ],
     "AttributeDefinitions" : [
         { 
-            "AttributeName": "userId", 
+            "AttributeName": "profileId", 
             "AttributeType": "N"
         },
         { 

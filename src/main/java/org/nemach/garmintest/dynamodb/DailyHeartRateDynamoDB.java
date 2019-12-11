@@ -18,8 +18,8 @@ public class DailyHeartRateDynamoDB extends DailyHeartRate {
 	 * @return the userProfilePK
 	 */
 	@DynamoDBHashKey
-	public Integer getUserId() {
-		return super.getUserId();
+	public Integer getProfileId() {
+		return super.getProfileId();
 	}
 
 	@DynamoDBRangeKey

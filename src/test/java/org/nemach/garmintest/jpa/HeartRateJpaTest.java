@@ -54,8 +54,8 @@ class HeartRateJpaTest {
 		
 		em.clear();
 		
-		Query q = em.createQuery("select dhr from DailyHeartRateJpa dhr where dhr.userId = :userid AND dhr.calendarDate = :calenderdate");
-		q.setParameter("userid", heartRate.getUserId());
+		Query q = em.createQuery("select dhr from DailyHeartRateJpa dhr where dhr.profileId = :userid AND dhr.calendarDate = :calenderdate");
+		q.setParameter("userid", heartRate.getProfileId());
 		q.setParameter("calenderdate", heartRate.getCalendarDate());
 		@SuppressWarnings("unchecked")
 		List<DailyHeartRateJpa> heartRates = q.getResultList();

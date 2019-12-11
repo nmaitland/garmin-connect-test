@@ -4,7 +4,7 @@ import java.time.Instant;
 
 public class CollectorJobStatus {
 	
-	protected Integer userId;
+	protected Integer profileId;
 	protected String tableName;
 	protected Instant date;
 	protected CollectionStatus status;
@@ -19,19 +19,19 @@ public class CollectorJobStatus {
 	}
 
 	/**
-	 * @return the userId
+	 * @return the profileId
 	 */
-	public Integer getUserId() {
-		return userId;
+	public Integer getProfileId() {
+		return profileId;
 	}
 
 
 
 	/**
-	 * @param userId the userId to set
+	 * @param profileId the profileId to set
 	 */
-	public void setUserId(Integer userId) {
-		this.userId = userId;
+	public void setProfileId(Integer profileId) {
+		this.profileId = profileId;
 	}
 
 

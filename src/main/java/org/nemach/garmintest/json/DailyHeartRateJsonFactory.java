@@ -47,7 +47,7 @@ public class DailyHeartRateJsonFactory {
 			@JsonProperty("calendarDate") String calendarDate,
 			@JsonProperty("heartRateValues") List<List<Long>> heartRateValues,
 			@JsonProperty("heartRateValueDescriptors") List<HeartRateDescriptor> heartRateValueDescriptors) {
-		dhr.setUserId(userProfilePK);
+		dhr.setProfileId(userProfilePK);
 		dhr.setStartTimestampGMT(LocalDateTime.parse(startTimestampGMT, dateFormatter).toInstant(ZoneOffset.UTC));
 		dhr.setEndTimestampGMT(LocalDateTime.parse(endTimestampGMT, dateFormatter).toInstant(ZoneOffset.UTC));
 		dhr.setStartTimestampLocal(LocalDateTime.parse(startTimestampLocal, dateFormatter).toInstant(ZoneOffset.UTC));

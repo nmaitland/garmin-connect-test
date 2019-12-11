@@ -2,6 +2,7 @@ package org.nemach.garmintest.dynamodb;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -35,10 +36,10 @@ public class CollectorSchedulerDynamoDB implements CollectorScheduler {
 	
 	
 	@Override
-	public List<Instant> getNextDates(Integer userId, String tableName) {
+	public List<Instant> getNextDates(Integer profileId, String tableName) {
 
 		CollectorJobStatusDynamoDB partitionKey = new CollectorJobStatusDynamoDB();
-		partitionKey.setUserId(userId);
+		partitionKey.setProfileId(profileId);
 		partitionKey.setTableName(tableName);
 
 		Condition rangeKey = new Condition();
@@ -50,8 +51,7 @@ public class CollectorSchedulerDynamoDB implements CollectorScheduler {
 				.withLimit(getLimit())
 				.withConsistentRead(true);
 
-		DynamoDBMapper mapper = new DynamoDBMapper(client);
-		
+		DynamoDBMapper mapper = new DynamoDBMapper(client);		
 		List<CollectorJobStatusDynamoDB> itemList = mapper.query(CollectorJobStatusDynamoDB.class, queryExpression);
 
 		// set new status on items in list
@@ -130,4 +130,58 @@ public class CollectorSchedulerDynamoDB implements CollectorScheduler {
 		this.cleanupBatchSize = cleanupBatchSize;
 	}
 
+	/*
+	 * Check that the table exists and is loaded...
+	 */
+	@Override
+	public Boolean tableIsPresent(Integer profileId, String tableName) {
+		CollectorJobStatusDynamoDB partitionKey = new CollectorJobStatusDynamoDB();
+		partitionKey.setProfileId(profileId);
+		partitionKey.setTableName(tableName);
+
+		DynamoDBQueryExpression<CollectorJobStatusDynamoDB> queryExpression = new DynamoDBQueryExpression<CollectorJobStatusDynamoDB>()
+				.withHashKeyValues(partitionKey)
+				.withLimit(1);
+
+		DynamoDBMapper mapper = new DynamoDBMapper(client);		
+		List<CollectorJobStatusDynamoDB> itemList = mapper.query(CollectorJobStatusDynamoDB.class, queryExpression);
+
+		return itemList.iterator().hasNext();
+	}
+
+	/*
+	 * Check that the table exists and is loaded...
+	 */
+	@Override
+	public void createTable(Integer profileId, String tableName, Instant startDate) {
+		Boolean update = false;
+		if (tableIsPresent(profileId, tableName)) {
+			LOGGER.info("Updating table " + tableName + " for profileId" + profileId);
+			update = true;
+		}
+		
+		Instant nextDate = startDate;
+		List<CollectorJobStatusDynamoDB> newStatuses = new ArrayList<>();
+		DynamoDBMapper mapper = new DynamoDBMapper(client);
+		Instant now = Instant.now();
+		while (nextDate.isBefore(now)) {
+			CollectorJobStatusDynamoDB newStatus = new CollectorJobStatusDynamoDB();
+			newStatus.setDate(nextDate);
+			newStatus.setTableName(tableName);
+			newStatus.setProfileId(profileId);
+			newStatus.setStatus(CollectionStatus.WAITING);
+			newStatuses.add(newStatus);
+			nextDate = nextDate.plus(1, ChronoUnit.DAYS);
+		}
+		if (update) {
+			for(CollectorJobStatusDynamoDB status : newStatuses) {
+				mapper.save(status);
+			}
+		}
+		else {
+			// defaults to CLOBBER
+			mapper.batchSave(newStatuses);
+		}
+	}
+	
 }

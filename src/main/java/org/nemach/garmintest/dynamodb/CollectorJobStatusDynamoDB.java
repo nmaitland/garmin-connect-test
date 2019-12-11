@@ -16,22 +16,24 @@ public class CollectorJobStatusDynamoDB extends CollectorJobStatus {
 
     private Long version;
 
-	@DynamoDBHashKey
-	public String primaryKey() {
-		return getUserId().toString() + getTableName();
-	}
+//	@DynamoDBHashKey
+//	public String getPrimaryKey() {
+//		return getProfileId().toString() + getTableName();
+//	}
 
 	/**
-	 * @return the userId
+	 * @return the profileId
 	 */
-	public Integer getUserId() {
-		return userId;
+	@DynamoDBHashKey
+	public Integer getProfileId() {
+		return profileId;
 	}
 
 
 	/**
 	 * @return the tableName
 	 */
+	@DynamoDBHashKey
 	public String getTableName() {
 		return tableName;
 	}

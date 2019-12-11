@@ -6,23 +6,24 @@ package org.nemach.garmintest;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.Map;
+import java.time.Instant;
+import java.util.List;
 import java.util.Properties;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.Persistence;
+import org.nemach.garmintest.dynamodb.CollectorSchedulerDynamoDB;
+import org.nemach.garmintest.dynamodb.DailyHeartRateDynamoDB;
+import org.nemach.garmintest.dynamodb.DynamoDBTablesCreator;
+import org.nemach.garmintest.pojo.DailyHeartRate;
+import org.nemach.garmintest.pojo.UserInfo;
 
-import org.hibernate.Session;
-import org.nemach.garmintest.jpa.DailyHeartRateJpa;
-import org.nemach.garmintest.json.DailyHeartRateJsonFactory;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+
 
 /**
  * @author Neil Maitland
@@ -49,17 +50,37 @@ public class GarminConnect {
 		Properties props = loadProperties();
 		GarminConnectClient gc = null;
 
-		gc = new GarminConnectClient(props.getProperty("username"), props.getProperty("password"));
+		String email = props.getProperty("email");
+		gc = new GarminConnectClient(email, props.getProperty("password"));
 		gc.initialiseSession();
+
+		GarminGetUserInfo userInfoGetter = new GarminGetUserInfo(gc);
+		UserInfo userInfo = userInfoGetter.doGet();
+
+		AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
+				.build();
+		DynamoDBTablesCreator tableCreator = new DynamoDBTablesCreator(client);
+		if (!tableCreator.dailyHeartRateExists()) {
+			tableCreator.createCollectorJobStatus();
+		}
+		if (!tableCreator.collectorJobStatusExists()) {
+			tableCreator.createDailyHeartRate();
+		}
 		
-		LocalDateTime startDate = LocalDateTime.of(2019, 10, 26, 00, 00);
-		String dateString = startDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-		String nextHeartrate = gc.callService(
-				"https://connect.garmin.com/modern/proxy/wellness-service/wellness/dailyHeartRate?date=" + dateString);
-
-		DailyHeartRateJpa heartRate = new DailyHeartRateJpa(
-				DailyHeartRateJsonFactory.decodeDailyHeartRate(nextHeartrate));
-
+		DynamoDBMapper mapper = new DynamoDBMapper(client);
+		CollectorSchedulerDynamoDB schedule = new CollectorSchedulerDynamoDB(client);
+		schedule.createTable(userInfo.getProfileId(), "DailyHeartRate", Instant.parse("2017-01-01T15:00:00.00Z"));
+		
+		Boolean done = false;
+		GarminGetDailyHeartRate dhrGetter = new GarminGetDailyHeartRate(gc);
+		while (!done) {
+			List<Instant> moreDates = schedule.getNextDates(userInfo.getProfileId(), "DailyHeartRate");
+			for (Instant date: moreDates) {
+				DailyHeartRateDynamoDB dhr = new DailyHeartRateDynamoDB();
+				dhrGetter.doGet(date, dhr);
+				mapper.save(dhr);
+			}
+		}
 	}
 
 	private Properties loadProperties() throws FileNotFoundException, IOException {

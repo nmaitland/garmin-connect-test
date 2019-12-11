@@ -6,7 +6,9 @@ import java.util.List;
 
 public interface CollectorScheduler {
 
-	List<Instant> getNextDates(Integer userId, String tableName);
+	List<Instant> getNextDates(Integer profileId, String tableName);
 	Boolean resetOldActive(Duration maxAge);
+	Boolean tableIsPresent(Integer profileId, String tableName);
+	void createTable(Integer profileId, String tableName, Instant startDate);
 
 }

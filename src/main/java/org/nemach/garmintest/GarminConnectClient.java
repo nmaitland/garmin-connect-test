@@ -28,10 +28,7 @@ import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.util.EntityUtils;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-public final class GarminConnectClient {
+public class GarminConnectClient {
 
 	private static final String USER_AGENT = "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36";
 	private static final String BASE_LOCATION_URL = "https://connect.garmin.com";
@@ -41,7 +38,6 @@ public final class GarminConnectClient {
 	private final String username;
 	private final String password;
 
-	private final ObjectMapper objectMapper;
 	private final CloseableHttpClient httpClient;
 	private final CookieStore cookieStore;
 	private final HttpContext httpContext;
@@ -60,8 +56,6 @@ public final class GarminConnectClient {
 		httpContext = new BasicHttpContext();
 		httpContext.setAttribute(HttpClientContext.COOKIE_STORE, cookieStore);
 
-		this.objectMapper = new ObjectMapper();
-		this.objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 	}
 
 	public boolean isAuthenticated() {
@@ -99,10 +93,9 @@ public final class GarminConnectClient {
 			String enc = encoding == null ? "UTF-8" : encoding.getValue();
 			String body = EntityUtils.toString(entity, enc);
 			return body;
-			//return response.getEntity().getContent().toString(); 
 			
 		} catch (IOException e) {
-			throw new GarminConnectException("Could not get activities", e);
+			throw new GarminConnectException("Failed to connect", e);
 		} finally {
 			if (null != response) {
 				try {
@@ -151,7 +144,7 @@ public final class GarminConnectClient {
 			HttpGet request = new HttpGet(uri);
 			response = this.executeRequest(request);
 
-			LOGGER.info(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
+			LOGGER.finest(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
 
 			if (response.getStatusLine().getStatusCode() != HttpStatus.SC_OK) {
 				throw new GarminConnectException("SSO prestart error: " + response.getStatusLine());
@@ -170,7 +163,7 @@ public final class GarminConnectClient {
 			post.setEntity(new UrlEncodedFormEntity(postData, "UTF-8"));
 			response = this.executeRequest(post);
 
-			LOGGER.info(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
+			LOGGER.finest(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
 
 			if (response.getStatusLine().getStatusCode() != HttpStatus.SC_OK
 					|| response.getStatusLine().getReasonPhrase().contains("temporarily unavailable")) {
@@ -190,7 +183,7 @@ public final class GarminConnectClient {
 			request = new HttpGet(AFTER_LOGIN_URL);
 			response = this.executeRequest(request);
 
-			LOGGER.info(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
+			LOGGER.finest(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
 
 			if (response.getStatusLine().getStatusCode() != HttpStatus.SC_MOVED_TEMPORARILY) {
 				throw new GarminConnectException("GC redeem-start error : " + response.getStatusLine());
@@ -218,7 +211,7 @@ public final class GarminConnectClient {
 				response.close();
 				response = this.executeRequest(request);
 
-				LOGGER.info(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
+				LOGGER.finest(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
 
 				if (current_redirect_count >= max_redirect_count
 						&& response.getStatusLine().getStatusCode() != HttpStatus.SC_OK) {
@@ -235,15 +228,6 @@ public final class GarminConnectClient {
 				}
 			}
 
-			request = new HttpGet("https://connect.garmin.com/modern/proxy/activitylist-service/activities/search/activities");
-			response = this.executeRequest(request);
-
-			LOGGER.info(IOUtils.toString(response.getEntity().getContent(), "UTF-8"));
-
-			if (response.getStatusLine().getStatusCode() != HttpStatus.SC_OK) {
-				throw new GarminConnectException("error: " + response.getStatusLine());
-			}
-
 		} catch (Exception e) {
 			throw new GarminConnectException("Initialisation failed", e);
 		} finally {
@@ -256,6 +240,5 @@ public final class GarminConnectClient {
 			}
 		}
 		authenticated = true;
-		
 	}
 }

@@ -40,7 +40,7 @@ public class DailyHeartRateDynamoDBLocalTest {
 		mapper.save(testHeartRate);
 
 		DailyHeartRateDynamoDB partitionKey = new DailyHeartRateDynamoDB();
-		partitionKey.setUserId(testHeartRate.getUserId());
+		partitionKey.setProfileId(testHeartRate.getProfileId());
 
 		Condition rangeKey = new Condition();
 		rangeKey.withComparisonOperator(ComparisonOperator.EQ)

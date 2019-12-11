@@ -21,23 +21,23 @@ public class DynamoDBTablesCreator {
 
 	private DynamoDB dynamoDB;
 
-	private DynamoDBTablesCreator() {
-	}
-
 	public DynamoDBTablesCreator(AmazonDynamoDB client) {
-		this();
 		this.dynamoDB = new DynamoDB(client);
 	}
 
+	public Boolean dailyHeartRateExists() {
+        return(null != dynamoDB.getTable("DailyHeartRate"));
+	}
+	
 	public void createDailyHeartRate() throws Exception {
 
 		String tableName = "DailyHeartRate";
 
 		List<KeySchemaElement> keys = Arrays.asList(
-				new KeySchemaElement("userId", KeyType.HASH),
+				new KeySchemaElement("profileId", KeyType.HASH),
 				new KeySchemaElement("startTimestampGMT", KeyType.RANGE));
 		List<AttributeDefinition> attributes = Arrays.asList(
-				new AttributeDefinition("userId", ScalarAttributeType.N),
+				new AttributeDefinition("profileId", ScalarAttributeType.N),
 				new AttributeDefinition("startTimestampGMT", ScalarAttributeType.S));
 
 		Table table = dynamoDB.createTable(tableName, keys, attributes, new ProvisionedThroughput(10L, 10L));
@@ -45,15 +45,21 @@ public class DynamoDBTablesCreator {
 
 	}
 
+	public Boolean collectorJobStatusExists() {
+        return(null != dynamoDB.getTable("CollectorJobStatus"));
+	}
+	
 	public void createCollectorJobStatus() throws Exception {
 
 		String tableName = "CollectorJobStatus";
 
 		List<KeySchemaElement> keys = Arrays.asList(
-				new KeySchemaElement("primaryKey", KeyType.HASH),
+				new KeySchemaElement("profileId", KeyType.HASH),
+				new KeySchemaElement("tableName", KeyType.HASH),
 				new KeySchemaElement("status", KeyType.RANGE));
 		List<AttributeDefinition> attributes = Arrays.asList(
-				new AttributeDefinition("primaryKey", ScalarAttributeType.N),
+				new AttributeDefinition("profileId", ScalarAttributeType.N),
+				new AttributeDefinition("tableName", ScalarAttributeType.S),
 				new AttributeDefinition("status", ScalarAttributeType.S),
 				new AttributeDefinition("date", ScalarAttributeType.S));
 
@@ -67,8 +73,11 @@ public class DynamoDBTablesCreator {
 
 		ArrayList<KeySchemaElement> indexKeySchema = new ArrayList<KeySchemaElement>();
 		indexKeySchema.add(new KeySchemaElement()
-		    .withAttributeName("primaryKey")
-		    .withKeyType(KeyType.HASH));
+			    .withAttributeName("profileId")
+			    .withKeyType(KeyType.HASH));
+		indexKeySchema.add(new KeySchemaElement()
+			    .withAttributeName("tableName")
+			    .withKeyType(KeyType.HASH));
 		indexKeySchema.add(new KeySchemaElement()
 		    .withAttributeName("date")
 		    .withKeyType(KeyType.RANGE));

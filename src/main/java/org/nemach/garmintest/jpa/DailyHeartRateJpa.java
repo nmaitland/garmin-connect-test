@@ -20,7 +20,7 @@ import org.nemach.garmintest.pojo.HeartRateSample;
 
 @Entity(name="DailyHeartRateJpa")
 @Table(name = "daily_heart_rate", uniqueConstraints = {
-		@UniqueConstraint(columnNames = { "userId", "startTimestampGMT" }) })
+		@UniqueConstraint(columnNames = { "profileId", "startTimestampGMT" }) })
 public class DailyHeartRateJpa extends DailyHeartRate implements Serializable {
 
 	/**
@@ -41,7 +41,7 @@ public class DailyHeartRateJpa extends DailyHeartRate implements Serializable {
 		if(hr.getClass() != DailyHeartRate.class) {
 			throw new RuntimeException("Wrong class!!");
 		}
-		setUserId(hr.getUserId());
+		setProfileId(hr.getProfileId());
 		setStartTimestampGMT(hr.getStartTimestampGMT());
 		setEndTimestampGMT(hr.getEndTimestampGMT());
 		setStartTimestampLocal(hr.getStartTimestampLocal());
@@ -68,8 +68,8 @@ public class DailyHeartRateJpa extends DailyHeartRate implements Serializable {
 	 * @return the userProfilePK
 	 */
 	@Override
-	public Integer getUserId() {
-		return super.getUserId();
+	public Integer getProfileId() {
+		return super.getProfileId();
 	}
 
 	/**
