@@ -16,26 +16,15 @@ public class CollectorJobStatusDynamoDB extends CollectorJobStatus {
 
     private Long version;
 
-//	@DynamoDBHashKey
-//	public String getPrimaryKey() {
-//		return getProfileId().toString() + getTableName();
-//	}
-
-	/**
-	 * @return the profileId
-	 */
 	@DynamoDBHashKey
-	public Integer getProfileId() {
-		return profileId;
+	public String getPrimaryKey() {
+		return getProfileId().toString() + "###" + getTableName();
 	}
 
-
-	/**
-	 * @return the tableName
-	 */
-	@DynamoDBHashKey
-	public String getTableName() {
-		return tableName;
+	public void setPrimaryKey(String primaryKey) {
+		int i = primaryKey.indexOf("###");
+		this.setProfileId(Integer.parseInt(primaryKey.substring(0, i)));
+		this.setTableName(primaryKey.substring(i+"###".length()));
 	}
 
 	/**
@@ -58,6 +47,7 @@ public class CollectorJobStatusDynamoDB extends CollectorJobStatus {
 	/**
 	 * @return the lastChange
 	 */
+	@DynamoDBTypeConverted(converter = InstantToStringDynamoDBConverter.class)
 	public Instant getLastChange() {
 		return lastChange;
 	}

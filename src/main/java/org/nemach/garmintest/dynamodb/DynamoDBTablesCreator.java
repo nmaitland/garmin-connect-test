@@ -1,6 +1,5 @@
 package org.nemach.garmintest.dynamodb;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -9,12 +8,10 @@ import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.document.Table;
 import com.amazonaws.services.dynamodbv2.model.AttributeDefinition;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
-import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.KeySchemaElement;
 import com.amazonaws.services.dynamodbv2.model.KeyType;
-import com.amazonaws.services.dynamodbv2.model.Projection;
-import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.amazonaws.services.dynamodbv2.model.ResourceNotFoundException;
 import com.amazonaws.services.dynamodbv2.model.ScalarAttributeType;
 
 public class DynamoDBTablesCreator {
@@ -26,7 +23,22 @@ public class DynamoDBTablesCreator {
 	}
 
 	public Boolean dailyHeartRateExists() {
-        return(null != dynamoDB.getTable("DailyHeartRate"));
+        try {
+        	dynamoDB.getTable("DailyHeartRate").describe().getTableStatus();
+        	return true;
+        } catch (ResourceNotFoundException e) {
+        	return false;
+        }
+	}
+	
+	public Boolean dropDailyHeartRate() throws InterruptedException {
+		if (collectorJobStatusExists()) {
+			Table table = dynamoDB.getTable("DailyHeartRate");
+			table.delete();
+			table.waitForDelete();
+			return true;
+		}
+		return false;
 	}
 	
 	public void createDailyHeartRate() throws Exception {
@@ -46,7 +58,22 @@ public class DynamoDBTablesCreator {
 	}
 
 	public Boolean collectorJobStatusExists() {
-        return(null != dynamoDB.getTable("CollectorJobStatus"));
+        try {
+        	dynamoDB.getTable("CollectorJobStatus").describe().getTableStatus();
+        	return true;
+        } catch (ResourceNotFoundException e) {
+        	return false;
+        }
+	}
+	
+	public Boolean dropCollectorStatus() throws InterruptedException {
+		if (collectorJobStatusExists()) {
+			Table table = dynamoDB.getTable("CollectorJobStatus");
+			table.delete();
+			table.waitForDelete();
+			return true;
+		}
+		return false;
 	}
 	
 	public void createCollectorJobStatus() throws Exception {
@@ -54,42 +81,17 @@ public class DynamoDBTablesCreator {
 		String tableName = "CollectorJobStatus";
 
 		List<KeySchemaElement> keys = Arrays.asList(
-				new KeySchemaElement("profileId", KeyType.HASH),
-				new KeySchemaElement("tableName", KeyType.HASH),
-				new KeySchemaElement("status", KeyType.RANGE));
+				new KeySchemaElement("primaryKey", KeyType.HASH),
+				new KeySchemaElement("date", KeyType.RANGE));
 		List<AttributeDefinition> attributes = Arrays.asList(
-				new AttributeDefinition("profileId", ScalarAttributeType.N),
-				new AttributeDefinition("tableName", ScalarAttributeType.S),
-				new AttributeDefinition("status", ScalarAttributeType.S),
+				new AttributeDefinition("primaryKey", ScalarAttributeType.S),
 				new AttributeDefinition("date", ScalarAttributeType.S));
-
-		// GSI used to get statuses for a user sorted by date 
-		GlobalSecondaryIndex dateIndex = new GlobalSecondaryIndex()
-			    .withIndexName("dateIndex")
-			    .withProvisionedThroughput(new ProvisionedThroughput()
-			        .withReadCapacityUnits((long) 10)
-			        .withWriteCapacityUnits((long) 10))
-			        .withProjection(new Projection().withProjectionType(ProjectionType.ALL));
-
-		ArrayList<KeySchemaElement> indexKeySchema = new ArrayList<KeySchemaElement>();
-		indexKeySchema.add(new KeySchemaElement()
-			    .withAttributeName("profileId")
-			    .withKeyType(KeyType.HASH));
-		indexKeySchema.add(new KeySchemaElement()
-			    .withAttributeName("tableName")
-			    .withKeyType(KeyType.HASH));
-		indexKeySchema.add(new KeySchemaElement()
-		    .withAttributeName("date")
-		    .withKeyType(KeyType.RANGE));
-
-		dateIndex.setKeySchema(indexKeySchema);
 
 		CreateTableRequest req = new CreateTableRequest()
 				.withTableName(tableName)
 				.withKeySchema(keys)
 				.withAttributeDefinitions(attributes)
-				.withProvisionedThroughput(new ProvisionedThroughput(10L, 10L))
-				.withGlobalSecondaryIndexes(dateIndex);
+				.withProvisionedThroughput(new ProvisionedThroughput(10L, 10L));
 		Table table = dynamoDB.createTable(req);
 		table.waitForActive();
 	}

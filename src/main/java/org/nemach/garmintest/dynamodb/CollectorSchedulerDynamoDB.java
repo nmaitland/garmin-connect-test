@@ -18,6 +18,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.ComparisonOperator;
 import com.amazonaws.services.dynamodbv2.model.Condition;
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 
 public class CollectorSchedulerDynamoDB implements CollectorScheduler {
 
@@ -36,18 +37,18 @@ public class CollectorSchedulerDynamoDB implements CollectorScheduler {
 	
 	
 	@Override
-	public List<Instant> getNextDates(Integer profileId, String tableName) {
+	public List<CollectorJobStatusDynamoDB> getNextDates(Integer profileId, String tableName) {
 
 		CollectorJobStatusDynamoDB partitionKey = new CollectorJobStatusDynamoDB();
 		partitionKey.setProfileId(profileId);
 		partitionKey.setTableName(tableName);
 
-		Condition rangeKey = new Condition();
-		rangeKey.withComparisonOperator(ComparisonOperator.EQ)
+		Condition statusWaiting = new Condition();
+		statusWaiting.withComparisonOperator(ComparisonOperator.EQ)
 				.withAttributeValueList(new AttributeValue().withS(CollectionStatus.WAITING.toString()));
 		DynamoDBQueryExpression<CollectorJobStatusDynamoDB> queryExpression = new DynamoDBQueryExpression<CollectorJobStatusDynamoDB>()
 				.withHashKeyValues(partitionKey)
-				.withRangeKeyCondition("status", rangeKey)
+				.withQueryFilterEntry("status", statusWaiting)
 				.withLimit(getLimit())
 				.withConsistentRead(true);
 
@@ -55,7 +56,7 @@ public class CollectorSchedulerDynamoDB implements CollectorScheduler {
 		List<CollectorJobStatusDynamoDB> itemList = mapper.query(CollectorJobStatusDynamoDB.class, queryExpression);
 
 		// set new status on items in list
-		List<Instant> collected = new ArrayList<>();
+		List<CollectorJobStatusDynamoDB> collected = new ArrayList<>();
 		Instant instant = Instant.now();
 		Iterator<CollectorJobStatusDynamoDB> it = itemList.iterator();
 		while(collected.size() < limit && it.hasNext()) {
@@ -65,7 +66,7 @@ public class CollectorSchedulerDynamoDB implements CollectorScheduler {
 			mapper.save(status);
 			if (status.getLastChange().equals(instant)) {
 				// if update worked then add to results
-				collected.add(status.getDate());
+				collected.add(status);
 			}
 		}
 		LOGGER.fine("Total items gathered: " + collected.size());
@@ -154,11 +155,7 @@ public class CollectorSchedulerDynamoDB implements CollectorScheduler {
 	 */
 	@Override
 	public void createTable(Integer profileId, String tableName, Instant startDate) {
-		Boolean update = false;
-		if (tableIsPresent(profileId, tableName)) {
-			LOGGER.info("Updating table " + tableName + " for profileId" + profileId);
-			update = true;
-		}
+		LOGGER.info("Adding job data for table " + tableName + " and profileId " + profileId);
 		
 		Instant nextDate = startDate;
 		List<CollectorJobStatusDynamoDB> newStatuses = new ArrayList<>();
@@ -173,14 +170,12 @@ public class CollectorSchedulerDynamoDB implements CollectorScheduler {
 			newStatuses.add(newStatus);
 			nextDate = nextDate.plus(1, ChronoUnit.DAYS);
 		}
-		if (update) {
-			for(CollectorJobStatusDynamoDB status : newStatuses) {
+		for(CollectorJobStatusDynamoDB status : newStatuses) {
+			try {
 				mapper.save(status);
+			} catch (ConditionalCheckFailedException e) {
+				// means element already existed so safely ignore
 			}
-		}
-		else {
-			// defaults to CLOBBER
-			mapper.batchSave(newStatuses);
 		}
 	}
 	

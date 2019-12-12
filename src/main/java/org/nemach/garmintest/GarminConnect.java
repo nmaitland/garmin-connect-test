@@ -14,10 +14,11 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
 
+import org.nemach.garmintest.dynamodb.CollectorJobStatusDynamoDB;
 import org.nemach.garmintest.dynamodb.CollectorSchedulerDynamoDB;
 import org.nemach.garmintest.dynamodb.DailyHeartRateDynamoDB;
 import org.nemach.garmintest.dynamodb.DynamoDBTablesCreator;
-import org.nemach.garmintest.pojo.DailyHeartRate;
+import org.nemach.garmintest.pojo.CollectorJobStatus.CollectionStatus;
 import org.nemach.garmintest.pojo.UserInfo;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
@@ -60,25 +61,36 @@ public class GarminConnect {
 		AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
 				.build();
 		DynamoDBTablesCreator tableCreator = new DynamoDBTablesCreator(client);
-		if (!tableCreator.dailyHeartRateExists()) {
+//		tableCreator.dropCollectorStatus();
+//		tableCreator.dropDailyHeartRate();
+		if (!tableCreator.collectorJobStatusExists()) {
 			tableCreator.createCollectorJobStatus();
 		}
-		if (!tableCreator.collectorJobStatusExists()) {
+		if (!tableCreator.dailyHeartRateExists()) {
 			tableCreator.createDailyHeartRate();
 		}
 		
 		DynamoDBMapper mapper = new DynamoDBMapper(client);
 		CollectorSchedulerDynamoDB schedule = new CollectorSchedulerDynamoDB(client);
-		schedule.createTable(userInfo.getProfileId(), "DailyHeartRate", Instant.parse("2017-01-01T15:00:00.00Z"));
+		schedule.createTable(userInfo.getProfileId(), "DailyHeartRate", Instant.parse("2019-10-01T15:00:00.00Z"));
 		
 		Boolean done = false;
 		GarminGetDailyHeartRate dhrGetter = new GarminGetDailyHeartRate(gc);
 		while (!done) {
-			List<Instant> moreDates = schedule.getNextDates(userInfo.getProfileId(), "DailyHeartRate");
-			for (Instant date: moreDates) {
-				DailyHeartRateDynamoDB dhr = new DailyHeartRateDynamoDB();
-				dhrGetter.doGet(date, dhr);
-				mapper.save(dhr);
+			List<CollectorJobStatusDynamoDB> moreJobs = schedule.getNextDates(userInfo.getProfileId(), "DailyHeartRate");
+			if (moreJobs.isEmpty()) {
+				done = true;
+			}
+			else {
+				Instant now = Instant.now();
+				for (CollectorJobStatusDynamoDB job: moreJobs) {
+					DailyHeartRateDynamoDB dhr = new DailyHeartRateDynamoDB();
+					dhrGetter.doGet(job.getDate(), dhr);
+					mapper.save(dhr);
+					job.setLastChange(now);
+					job.setStatus(CollectionStatus.COLLECTED);
+					mapper.save(job);
+				}
 			}
 		}
 	}
