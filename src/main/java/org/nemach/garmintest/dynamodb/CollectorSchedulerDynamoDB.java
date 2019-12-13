@@ -25,7 +25,7 @@ public class CollectorSchedulerDynamoDB implements CollectorScheduler {
 	private static Logger LOGGER = Logger.getLogger(CollectorSchedulerDynamoDB.class.getName());
 	
 	private AmazonDynamoDB client;
-	private Integer limit = 10;
+	private Integer limit = 50;
 	private Integer cleanupBatchSize = 1000;
 
 	private CollectorSchedulerDynamoDB() { }
@@ -49,7 +49,6 @@ public class CollectorSchedulerDynamoDB implements CollectorScheduler {
 		DynamoDBQueryExpression<CollectorJobStatusDynamoDB> queryExpression = new DynamoDBQueryExpression<CollectorJobStatusDynamoDB>()
 				.withHashKeyValues(partitionKey)
 				.withQueryFilterEntry("status", statusWaiting)
-				.withLimit(getLimit())
 				.withConsistentRead(true);
 
 		DynamoDBMapper mapper = new DynamoDBMapper(client);		

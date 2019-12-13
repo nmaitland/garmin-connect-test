@@ -17,7 +17,8 @@ import java.util.logging.SimpleFormatter;
 import org.nemach.garmintest.dynamodb.CollectorJobStatusDynamoDB;
 import org.nemach.garmintest.dynamodb.CollectorSchedulerDynamoDB;
 import org.nemach.garmintest.dynamodb.DailyHeartRateDynamoDB;
-import org.nemach.garmintest.dynamodb.DynamoDBTablesCreator;
+import org.nemach.garmintest.dynamodb.DynamoDBCreatorCollectorJobStatus;
+import org.nemach.garmintest.dynamodb.DynamoDBCreatorDailyHeartRate;
 import org.nemach.garmintest.pojo.CollectorJobStatus.CollectionStatus;
 import org.nemach.garmintest.pojo.UserInfo;
 
@@ -60,19 +61,21 @@ public class GarminConnect {
 
 		AmazonDynamoDB client = AmazonDynamoDBClientBuilder.standard()
 				.build();
-		DynamoDBTablesCreator tableCreator = new DynamoDBTablesCreator(client);
-//		tableCreator.dropCollectorStatus();
-//		tableCreator.dropDailyHeartRate();
-		if (!tableCreator.collectorJobStatusExists()) {
-			tableCreator.createCollectorJobStatus();
+		DBManager jobCreator = new DynamoDBCreatorCollectorJobStatus(client);
+		DBManager dhrCreator = new DynamoDBCreatorDailyHeartRate(client);
+		
+//		jobCreator.drop();
+//		dhrCreator.drop();
+		if (!jobCreator.exists()) {
+			jobCreator.create();
 		}
-		if (!tableCreator.dailyHeartRateExists()) {
-			tableCreator.createDailyHeartRate();
+		if (!dhrCreator.exists()) {
+			dhrCreator.create();
 		}
 		
 		DynamoDBMapper mapper = new DynamoDBMapper(client);
-		CollectorSchedulerDynamoDB schedule = new CollectorSchedulerDynamoDB(client);
-		schedule.createTable(userInfo.getProfileId(), "DailyHeartRate", Instant.parse("2019-10-01T15:00:00.00Z"));
+		CollectorScheduler schedule = new CollectorSchedulerDynamoDB(client);
+		schedule.createTable(userInfo.getProfileId(), "DailyHeartRate", Instant.parse("2017-10-01T15:00:00.00Z"));
 		
 		Boolean done = false;
 		GarminGetDailyHeartRate dhrGetter = new GarminGetDailyHeartRate(gc);

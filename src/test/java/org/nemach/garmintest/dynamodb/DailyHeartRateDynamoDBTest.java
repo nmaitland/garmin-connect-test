@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
 
-import org.nemach.garmintest.dynamodb.DailyHeartRateDynamoDB;
+import org.nemach.garmintest.DBManager;
 import org.nemach.garmintest.dynamodb.LocalStackContainerLatest.ServiceLatest;
 import org.nemach.garmintest.json.DailyHeartRateJsonFactory;
 import org.testng.Assert;
@@ -52,9 +52,8 @@ public class DailyHeartRateDynamoDBTest {
 			.withEndpointConfiguration(localstack.getEndpointConfiguration(ServiceLatest.DYNAMODB))
 			.withCredentials(localstack.getDefaultCredentialsProvider()).build();
 
-		DynamoDBTablesCreator c = new DynamoDBTablesCreator(client);
-		c.createDailyHeartRate();
-		c.createCollectorJobStatus();
+		DBManager dhrCreator = new DynamoDBCreatorDailyHeartRate(client);
+		dhrCreator.create();
 		
 		DynamoDBMapper mapper = new DynamoDBMapper(client);
 		DailyHeartRateDynamoDB testHeartRate = getTestDHR();
