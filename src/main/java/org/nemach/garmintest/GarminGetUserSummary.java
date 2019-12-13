@@ -5,9 +5,6 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
-import org.nemach.garmintest.json.DailyHeartRateJsonFactory;
-import org.nemach.garmintest.pojo.DailyHeartRate;
-
 public class GarminGetUserSummary {
 
 	protected GarminConnectClient gc;
