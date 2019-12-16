@@ -51,7 +51,7 @@ public class GarminConnectGetTest {
 		UserInfo userInfo = userInfoGetter.doGet();
 		LOGGER.info(userInfo.toString());
 
-		Instant startDate = LocalDateTime.of(2019, 10, 26, 00, 00).toInstant(ZoneOffset.UTC);
+		Instant startDate = LocalDateTime.of(2019, 12, 14, 00, 00).toInstant(ZoneOffset.UTC);
 		
 		GarminGetDailyHeartRate dhrGetter = new GarminGetDailyHeartRate(gc);
 		DailyHeartRate dhr = new DailyHeartRate();
